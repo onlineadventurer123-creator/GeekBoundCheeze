@@ -1155,6 +1155,29 @@ WeaponsTab:CreateToggle({
 })
 
 -- Auto Fire
+local autoFireToken = 0
+WeaponsTab:CreateToggle({
+    Name = "Auto Fire",
+    Description = "Spams attack every frame while a weapon is out",
+    CurrentValue = false,
+    Flag = "AutoFire",
+    Callback = function(Value)
+        autoFireToken += 1
+        if not Value then return end
+        local myToken = autoFireToken
+        task.spawn(function()
+            while autoFireToken == myToken do
+                local ok = pcall(function()
+                    local mod = getWeaponModule()
+                    if mod and mod.out then
+                        mod.attack()
+                    end
+                end)
+                task.wait()
+            end
+        end)
+    end
+})   
 
 --==========================================================================--
 -- Theme and Settings
